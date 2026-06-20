@@ -27,7 +27,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
-
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,44 +42,60 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab13AnimacionesTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Ejercicio3(modifier = Modifier.padding(innerPadding))
+                    Ejercicio4(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
     }
 }
 
-@Composable
-fun Ejercicio3(modifier: Modifier = Modifier) {
-    var expanded by remember { mutableStateOf(false) }
+enum class Estado { Cargando, Contenido, Error }
 
-    val size by animateDpAsState(
-        targetValue = if (expanded) 200.dp else 80.dp,
-        label = "sizeAnimation"
-    )
-    val offsetY by animateDpAsState(
-        targetValue = if (expanded) 150.dp else 0.dp,
-        label = "offsetAnimation"
-    )
+@Composable
+fun Ejercicio4(modifier: Modifier = Modifier) {
+    var estado by remember { mutableStateOf(Estado.Cargando) }
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(40.dp))
-
-        Button(onClick = { expanded = !expanded }) {
-            Text(if (expanded) "Reducir y Subir" else "Expandir y Bajar")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { estado = Estado.Cargando }) {
+                Text("Cargando")
+            }
+            Button(onClick = { estado = Estado.Contenido }) {
+                Text("Contenido")
+            }
+            Button(onClick = { estado = Estado.Error }) {
+                Text("Error")
+            }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
-        // Orden 1: primero offset, luego size
-        Box(
-            modifier = Modifier
-                .offset(y = offsetY)
-                .size(size)
-                .background(Color.Red)
-        )
+        AnimatedContent(
+            targetState = estado,
+            transitionSpec = {
+                fadeIn(animationSpec = tween(600)) togetherWith
+                        fadeOut(animationSpec = tween(600))
+            },
+            label = "contentAnimation"
+        ) { targetState ->
+            when (targetState) {
+                Estado.Cargando -> Text(
+                    text = "⏳ Cargando...",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Estado.Contenido -> Text(
+                    text = "✅ ¡Contenido listo!",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Estado.Error -> Text(
+                    text = "❌ Error al cargar",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+            }
+        }
     }
 }
