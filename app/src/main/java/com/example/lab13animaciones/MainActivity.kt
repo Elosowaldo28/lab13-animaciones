@@ -24,6 +24,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +36,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab13AnimacionesTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Ejercicio2(modifier = Modifier.padding(innerPadding))
+                    Ejercicio3(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -40,27 +44,36 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Ejercicio2(modifier: Modifier = Modifier) {
-    var isBlue by remember { mutableStateOf(true) }
+fun Ejercicio3(modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
 
-    val color by animateColorAsState(
-        targetValue = if (isBlue) Color.Blue else Color.Green,
-        animationSpec = tween(durationMillis = 800),
-        label = "colorAnimation"
+    val size by animateDpAsState(
+        targetValue = if (expanded) 200.dp else 80.dp,
+        label = "sizeAnimation"
+    )
+    val offsetY by animateDpAsState(
+        targetValue = if (expanded) 150.dp else 0.dp,
+        label = "offsetAnimation"
     )
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.Center
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Button(onClick = { isBlue = !isBlue }) {
-            Text("Cambiar Color")
+        Spacer(modifier = Modifier.height(40.dp))
+
+        Button(onClick = { expanded = !expanded }) {
+            Text(if (expanded) "Reducir y Subir" else "Expandir y Bajar")
         }
+
         Spacer(modifier = Modifier.height(20.dp))
+
+        // Orden 1: primero offset, luego size
         Box(
             modifier = Modifier
-                .size(150.dp)
-                .background(color)
+                .offset(y = offsetY)
+                .size(size)
+                .background(Color.Red)
         )
     }
 }
