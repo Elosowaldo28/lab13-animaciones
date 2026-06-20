@@ -21,6 +21,9 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.material3.MaterialTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,9 +32,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab13AnimacionesTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Ejercicio1(
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    Ejercicio2(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -39,42 +40,27 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Ejercicio1(modifier: Modifier = Modifier) {
+fun Ejercicio2(modifier: Modifier = Modifier) {
+    var isBlue by remember { mutableStateOf(true) }
 
-    var visible by remember { mutableStateOf(true) }
+    val color by animateColorAsState(
+        targetValue = if (isBlue) Color.Blue else Color.Green,
+        animationSpec = tween(durationMillis = 800),
+        label = "colorAnimation"
+    )
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.Center
     ) {
-
-        Button(
-            onClick = { visible = !visible }
-        ) {
-            Text("Mostrar / Ocultar")
+        Button(onClick = { isBlue = !isBlue }) {
+            Text("Cambiar Color")
         }
-
         Spacer(modifier = Modifier.height(20.dp))
-
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(150.dp)
-                    .background(Color.Blue)
-            )
-        }
-    }
-}
-@Preview(showBackground = true)
-@Composable
-fun PreviewEjercicio1() {
-    Lab13AnimacionesTheme {
-        Ejercicio1()
+        Box(
+            modifier = Modifier
+                .size(150.dp)
+                .background(color)
+        )
     }
 }
